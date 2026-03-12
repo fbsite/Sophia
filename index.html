@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+
+  <!-- Favicon .ico -->
+  <link rel="icon" type="image/x-icon" href="https://i.supaimg.com/5c6a1363-0b6c-4eab-9385-7580a4417654/8a57aede-ed9d-4c42-b4bd-15f2f469080f.png">
+  <link rel="shortcut icon" href=https://i.supaimg.com/5c6a1363-0b6c-4eab-9385-7580a4417654/8a57aede-ed9d-4c42-b4bd-15f2f469080f.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SlimShape: O Projeto Sophia</title>
+    <!-- Tailwind CSS para Estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para os ícones -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Ajustes para parecer uma app nativa */
+        body { -webkit-tap-highlight-color: transparent; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-900 select-none">
+
+    <!-- Contentor Principal da App -->
+    <div id="app-container" class="max-w-md mx-auto relative min-h-screen bg-gray-50 shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- Área de Conteúdo Dinâmico -->
+        <div id="content" class="flex-1 overflow-y-auto pb-24 hide-scrollbar">
+            <!-- O conteúdo será injetado aqui via JavaScript -->
+        </div>
+
+        <!-- Menu de Navegação Inferior -->
+        <nav id="bottom-nav" class="fixed bottom-0 w-full max-w-md bg-white border-t border-gray-200 flex justify-around items-center p-3 pb-safe z-50 transition-transform duration-300">
+            <button onclick="app.setTab('home')" class="nav-btn flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-colors" data-tab="home">
+                <i data-lucide="home"></i>
+                <span class="text-[10px] font-bold">Início</span>
+            </button>
+            <button onclick="app.setTab('workout')" class="nav-btn flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-colors" data-tab="workout">
+                <i data-lucide="dumbbell"></i>
+                <span class="text-[10px] font-bold">Treinos</span>
+            </button>
+            <button onclick="app.setTab('evolution')" class="nav-btn flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-colors" data-tab="evolution">
+                <i data-lucide="trending-up"></i>
+                <span class="text-[10px] font-bold">Evolução</span>
+            </button>
+            <button onclick="app.setTab('profile')" class="nav-btn flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-colors" data-tab="profile">
+                <i data-lucide="user"></i>
+                <span class="text-[10px] font-bold">Perfil</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Lógica JavaScript da App -->
+    <script>
+        // --- BASE DE DADOS DE TREINOS ---
+        const workouts = [
+            {
+                id: 'A1',
+                name: 'Treino A1: Inferiores',
+                focus: 'Foco: Quadríceps e Glúteos',
+                exercises: [
+                    { name: 'Agachamento Livre', sets: 3, reps: '10 a 12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Agachamento', alt: '[Imagem de Agachamento Livre]', howTo: 'Pés à largura dos ombros, peito para fora. Desce como se fosses sentar numa cadeira, empurrando o quadril para trás. Desce em 3 segundos, sobe em 1 segundo.' },
+                    { name: 'Leg Press 45º', sets: 3, reps: '10 a 12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Leg+Press', alt: '[Imagem de Leg Press]', howTo: 'Apoia totalmente as costas. Desce controlando o peso até os joelhos formarem 90 graus. Não estiques totalmente no final.' },
+                    { name: 'Cadeira Extensora', sets: 3, reps: '12 a 15 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Extensora', alt: '[Imagem de Cadeira Extensora]', howTo: 'Estica as pernas e segura a contração por 1 segundo no topo antes de descer devagar.' },
+                    { name: 'Elevação Pélvica', sets: 3, reps: '12 a 15 repetições', rest: 90, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Elevacao+Pelvica', alt: '[Imagem de Elevação Pélvica]', howTo: 'Apoia as omoplatas num banco. Sobe o quadril contraindo os glúteos ao máximo no topo.' },
+                    { name: 'Panturrilha em pé', sets: 3, reps: '15 a 20 repetições', rest: 45, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Panturrilha', alt: '[Imagem de Panturrilha]', howTo: 'Num degrau, desce o calcanhar ao máximo para alongar, e sobe ficando na ponta dos pés.' }
+                ]
+            },
+            {
+                id: 'B1',
+                name: 'Treino B1: Superiores e Core',
+                focus: 'Foco: Costas, Peito e Abdómen',
+                exercises: [
+                    { name: 'Puxada Alta', sets: 3, reps: '12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Puxada+Alta', alt: '[Imagem de Puxada Alta]', howTo: 'Senta-te com a coluna reta. Puxa a barra em direção ao peito, juntando as omoplatas nas costas.' },
+                    { name: 'Supino Reto com Halteres', sets: 3, reps: '12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Supino', alt: '[Imagem de Supino]', howTo: 'Deitada no banco, empurra os halteres para cima. Desce devagar até os cotovelos passarem a linha do corpo.' },
+                    { name: 'Desenvolvimento Halteres', sets: 3, reps: '10 a 12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Desenvolvimento', alt: '[Imagem de Desenvolvimento]', howTo: 'Sentada, empurra os halteres para cima da cabeça até os braços quase se esticarem totalmente.' },
+                    { name: 'Tríceps no Pulley', sets: 3, reps: '12 a 15 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Triceps+Polia', alt: '[Imagem de Tríceps]', howTo: 'Mantém os cotovelos colados ao corpo e estica os braços empurrando a barra/corda para baixo.' },
+                    { name: 'Prancha Isométrica', sets: 3, reps: '30 a 45 segundos', rest: 45, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Prancha', alt: '[Imagem de Prancha]', howTo: 'Apoia os antebraços no chão. Mantém o corpo reto contraindo o abdómen e os glúteos.' }
+                ]
+            },
+            {
+                id: 'A2',
+                name: 'Treino A2: Inferiores',
+                focus: 'Foco: Posteriores e Glúteos',
+                exercises: [
+                    { name: 'Levantamento Terra Romeno (Stiff)', sets: 3, reps: '10 a 12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Stiff', alt: '[Imagem de Stiff]', howTo: 'Joelhos levemente dobrados, empurra o quadril bem para trás mantendo a coluna totalmente reta.' },
+                    { name: 'Afundo com Halteres', sets: 3, reps: '10 repetições (cada perna)', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Afundo', alt: '[Imagem de Afundo]', howTo: 'Dá um passo largo, desce o quadril em linha reta até o joelho de trás quase tocar no chão.' },
+                    { name: 'Cadeira Flexora', sets: 3, reps: '12 a 15 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Flexora', alt: '[Imagem de Flexora]', howTo: 'Flexiona os joelhos puxando o peso para trás. Segura 1 segundo na contração máxima.' },
+                    { name: 'Cadeira Abdutora', sets: 3, reps: '15 repetições', rest: 45, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Abdutora', alt: '[Imagem de Abdutora]', howTo: 'Senta na ponta do banco, inclina o corpo ligeiramente para a frente e afasta as pernas com força.' },
+                    { name: 'Panturrilha Sentada', sets: 3, reps: '15 a 20 repetições', rest: 45, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Panturrilha+Sentada', alt: '[Imagem de Panturrilha]', howTo: 'No aparelho, sobe os calcanhares contraindo a panturrilha e desce devagar alongando bem.' }
+                ]
+            },
+            {
+                id: 'B2',
+                name: 'Treino B2: Superiores e Core',
+                focus: 'Foco: Ombros, Braços e Abdómen',
+                exercises: [
+                    { name: 'Remada Baixa', sets: 3, reps: '12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Remada', alt: '[Imagem de Remada]', howTo: 'Puxa o triângulo em direção ao umbigo, apertando as costas.' },
+                    { name: 'Elevação Lateral', sets: 3, reps: '12 a 15 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Elevacao+Lateral', alt: '[Imagem de Elevação Lateral]', howTo: 'Sobe os halteres lateralmente até a linha dos ombros, cotovelos levemente flexionados.' },
+                    { name: 'Rosca Direta (Bíceps)', sets: 3, reps: '12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Rosca+Direta', alt: '[Imagem de Bíceps]', howTo: 'Mantém o cotovelo fixo ao lado do corpo e sobe o peso contraindo o bíceps.' },
+                    { name: 'Tríceps Testa', sets: 3, reps: '12 repetições', rest: 60, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Triceps+Testa', alt: '[Imagem de Tríceps Testa]', howTo: 'Deitada, desce os halteres em direção à testa dobrando apenas os cotovelos.' },
+                    { name: 'Abdominal Supra', sets: 3, reps: '15 a 20 repetições', rest: 45, image: 'https://placehold.co/600x400/e9d5ff/6b21a8?text=GIF:+Abdominal', alt: '[Imagem de Abdominal]', howTo: 'No chão, sobe o tronco tirando as omoplatas do chão e apertando o abdómen.' }
+                ]
+            }
+        ];
+
+        const quotes = [
+            "A disciplina de hoje é o resultado de amanhã. Vá lá e faça acontecer!",
+            "O shape slim constrói-se um treino de cada vez. Foco no processo!",
+            "Projeto 2 meses: De 16/03 a 16/05. O tempo vai passar de qualquer forma, usa-o a teu favor!"
+        ];
+
+        // --- ESTADO DA APP ---
+        const appState = {
+            tab: 'home',
+            workout: null,
+            exerciseIdx: 0,
+            currentSet: 1,
+            timeLeft: 0,
+            timerInterval: null,
+            showHowTo: false,
+            weights: {},
+            completedExercises: [], // Rastreia exercícios feitos na sessão atual
+            quote: quotes[Math.floor(Math.random() * quotes.length)],
+            startDate: '16/03/26',
+            endDate: '16/05/26'
+        };
+
+        // Torna a variável 'app' global para que os onclicks no HTML a encontrem sempre
+        window.app = {
+            state: appState,
+
+            // --- FUNÇÕES DE CONTROLO ---
+            setTab(newTab) {
+                this.state.tab = newTab;
+                if(newTab !== 'workout_active' && newTab !== 'workout_agenda') {
+                    this.state.workout = null;
+                    this.stopTimer();
+                }
+                this.render();
+            },
+
+            startWorkout(id) {
+                this.state.workout = workouts.find(w => w.id === id);
+                this.state.completedExercises = [];
+                this.setTab('workout_agenda');
+            },
+
+            openExercise(idx) {
+                this.state.exerciseIdx = idx;
+                this.state.currentSet = 1;
+                this.state.timeLeft = 0;
+                this.state.showHowTo = false;
+                this.setTab('workout_active');
+            },
+
+            finishWorkout() {
+                alert('Parabéns, Sophia! Treino concluído com sucesso!');
+                this.setTab('home');
+            },
+
+            toggleHowTo() {
+                this.state.showHowTo = !this.state.showHowTo;
+                this.render();
+            },
+
+            updateWeight(val, exerciseName) {
+                this.state.weights[exerciseName] = val;
+            },
+
+            completeSet() {
+                const ex = this.state.workout.exercises[this.state.exerciseIdx];
+                if (this.state.currentSet < ex.sets) {
+                    this.state.currentSet++;
+                    this.startTimer(ex.rest);
+                } else {
+                    // Exercício concluído: marca como feito e volta para a agenda
+                    if (!this.state.completedExercises.includes(this.state.exerciseIdx)) {
+                        this.state.completedExercises.push(this.state.exerciseIdx);
+                    }
+                    this.setTab('workout_agenda');
+                }
+            },
+
+            startTimer(seconds) {
+                this.stopTimer();
+                this.state.timeLeft = seconds;
+                this.render(); // Renderiza o ecrã de descanso
+                
+                this.state.timerInterval = setInterval(() => {
+                    this.state.timeLeft--;
+                    const timerDisplay = document.getElementById('timer-display');
+                    if (timerDisplay) {
+                        timerDisplay.innerText = this.formatTime(this.state.timeLeft);
+                    }
+                    if (this.state.timeLeft <= 0) {
+                        this.stopTimer();
+                        this.render(); // Volta para o botão "Concluir"
+                    }
+                }, 1000);
+            },
+
+            stopTimer() {
+                if (this.state.timerInterval) {
+                    clearInterval(this.state.timerInterval);
+                    this.state.timerInterval = null;
+                }
+                this.state.timeLeft = 0;
+            },
+
+            formatTime(seconds) {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${m}:${s < 10 ? '0' : ''}${s}`;
+            },
+
+            // --- RENDERIZADORES DE ECRÃS ---
+            render() {
+                const content = document.getElementById('content');
+                const nav = document.getElementById('bottom-nav');
+
+                // 1. Injetar o conteúdo correto com base na aba ativa
+                if (this.state.tab === 'workout_active' || this.state.tab === 'workout_agenda') {
+                    nav.classList.add('hidden'); // Oculta barra em baixo durante o treino
+                    if (this.state.tab === 'workout_active') content.innerHTML = this.views.workoutActive();
+                    if (this.state.tab === 'workout_agenda') content.innerHTML = this.views.workoutAgenda();
+                } else {
+                    nav.classList.remove('hidden'); // Mostra barra em baixo
+                    if (this.state.tab === 'home') content.innerHTML = this.views.home();
+                    else if (this.state.tab === 'workout') content.innerHTML = this.views.workoutList();
+                    else if (this.state.tab === 'evolution') content.innerHTML = this.views.evolution();
+                    else if (this.state.tab === 'profile') content.innerHTML = this.views.profile();
+                }
+
+                // 2. Atualizar as cores e estilos da barra de navegação
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    // Importante: a biblioteca Lucide transforma a tag <i> numa tag <svg>. 
+                    // Precisamos de capturar a tag correta para não gerar erro.
+                    const icon = btn.querySelector('svg') || btn.querySelector('i');
+                    
+                    if(btn.dataset.tab === this.state.tab) {
+                        btn.classList.remove('text-gray-400');
+                        btn.classList.add('text-purple-600');
+                        if (icon) icon.classList.add('stroke-2');
+                    } else {
+                        btn.classList.remove('text-purple-600');
+                        btn.classList.add('text-gray-400');
+                        if (icon) icon.classList.remove('stroke-2');
+                    }
+                });
+
+                // 3. Recarregar os ícones novos que foram gerados no ecrã atual
+                lucide.createIcons(); 
+            },
+
+            views: {
+                home: () => `
+                    <div class="p-5 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-800">Bom treino, Sophia! 💫</h1>
+                                <p class="text-sm text-gray-500">Pronta para construir o teu shape slim?</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold text-xl">S</div>
+                        </div>
+
+                        <!-- Cartão de Datas do Projeto -->
+                        <div class="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white shadow-md flex justify-between items-center">
+                            <div>
+                                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Cronograma SlimShape</h3>
+                                <p class="font-bold mt-1">Início: <span class="text-purple-400">${app.state.startDate}</span></p>
+                                <p class="font-bold">Fim: <span class="text-purple-400">${app.state.endDate}</span></p>
+                            </div>
+                            <i data-lucide="calendar" class="text-gray-400 w-8 h-8"></i>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl p-5 text-white shadow-lg">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider mb-2 opacity-80">Motivação do Dia</h3>
+                            <p class="text-lg italic font-medium leading-snug">"${app.state.quote}"</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-800">Treino Sugerido</h2>
+                                    <p class="text-purple-600 font-medium">Treino A1: Inferiores</p>
+                                </div>
+                                <div class="bg-purple-100 p-2 rounded-lg text-purple-600">
+                                    <i data-lucide="play-circle"></i>
+                                </div>
+                            </div>
+                            <button onclick="app.startWorkout('A1')" class="w-full bg-gray-900 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-800 transition-colors">
+                                INICIAR TREINO
+                            </button>
+                        </div>
+                    </div>
+                `,
+
+                workoutList: () => `
+                    <div class="p-5 space-y-5">
+                        <h1 class="text-2xl font-bold text-gray-800 mb-2">Os teus Treinos</h1>
+                        <p class="text-sm text-gray-500 mb-6">Todos os exercícios do projeto visíveis abaixo.</p>
+                        
+                        ${workouts.map(w => `
+                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col gap-3">
+                                <div class="flex justify-between items-center">
+                                    <h2 class="font-bold text-lg text-gray-800">${w.name}</h2>
+                                    <span class="text-xs bg-purple-100 text-purple-700 font-bold px-2 py-1 rounded-full">${w.exercises.length} Ex</span>
+                                </div>
+                                <p class="text-sm text-gray-500 font-medium">${w.focus}</p>
+                                
+                                <div class="mt-2 pl-2 border-l-2 border-purple-100 space-y-2">
+                                    ${w.exercises.map(ex => `
+                                        <div class="text-sm text-gray-600 flex justify-between">
+                                            <span>• ${ex.name}</span>
+                                            <span class="text-xs text-gray-400">${ex.sets}x</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <button onclick="app.startWorkout('${w.id}')" class="w-full bg-purple-50 text-purple-700 font-bold py-3 rounded-xl mt-3 hover:bg-purple-100 transition-colors border border-purple-100">
+                                    Começar ${w.id.substring(0,1)}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `,
+
+                workoutAgenda: () => `
+                    <div class="flex flex-col min-h-screen bg-gray-50 pb-20">
+                        <div class="bg-white p-4 shadow-sm flex items-center justify-between sticky top-0 z-10">
+                            <button onclick="app.setTab('workout')" class="text-gray-500 text-sm font-medium p-2">Sair</button>
+                            <span class="font-bold text-gray-800">Agenda do Treino</span>
+                            <span class="w-8"></span> <!-- Espaçador -->
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <h2 class="text-xl font-bold text-gray-800">${app.state.workout.name}</h2>
+                            <p class="text-sm text-gray-500">Escolha o exercício que deseja fazer agora:</p>
+                            <div class="space-y-3">
+                                ${app.state.workout.exercises.map((ex, i) => {
+                                    const isDone = app.state.completedExercises.includes(i);
+                                    return `
+                                    <div onclick="app.openExercise(${i})" class="bg-white rounded-xl p-4 flex items-center justify-between shadow-sm border ${isDone ? 'border-green-300 bg-green-50' : 'border-gray-200'} active:scale-95 transition-transform cursor-pointer">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full flex items-center justify-center ${isDone ? 'bg-green-100 text-green-600' : 'bg-purple-100 text-purple-600'}">
+                                                <i data-lucide="${isDone ? 'check' : 'play'}" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-gray-800 ${isDone ? 'line-through text-gray-500' : ''}">${ex.name}</h3>
+                                                <p class="text-xs text-gray-500">${ex.sets} séries de ${ex.reps}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <button onclick="app.finishWorkout()" class="w-full bg-gray-900 text-white font-bold py-4 rounded-xl mt-6 flex items-center justify-center gap-2">
+                                <i data-lucide="award"></i> FINALIZAR TREINO
+                            </button>
+                        </div>
+                    </div>
+                `,
+
+                workoutActive: () => {
+                    const ex = app.state.workout.exercises[app.state.exerciseIdx];
+                    const isResting = app.state.timeLeft > 0;
+                    const weightVal = app.state.weights[ex.name] || '';
+
+                    return `
+                        <div class="flex flex-col min-h-screen bg-gray-50">
+                            <!-- Cabeçalho -->
+                            <div class="bg-white p-4 shadow-sm flex items-center justify-between sticky top-0 z-10">
+                                <button onclick="app.setTab('workout_agenda')" class="text-gray-500 text-sm font-medium p-2 flex items-center gap-1">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i> Voltar
+                                </button>
+                                <span class="text-purple-600 font-bold text-sm bg-purple-50 px-3 py-1 rounded-full">Série ${app.state.currentSet}/${ex.sets}</span>
+                            </div>
+
+                            <div class="flex-1 p-5 space-y-5">
+                                <!-- GIF Animado -->
+                                <div class="w-full h-56 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex items-center justify-center p-2 relative">
+                                    <span class="absolute top-2 left-2 bg-black bg-opacity-50 text-white text-[10px] px-2 py-1 rounded">GIF Animado</span>
+                                    <img src="${ex.image}" alt="${ex.alt}" class="max-w-full max-h-full object-contain rounded-xl">
+                                </div>
+
+                                <div>
+                                    <h2 class="text-2xl font-bold text-gray-800 leading-tight">${ex.name}</h2>
+                                    <p class="text-purple-600 font-bold text-lg mt-1">${ex.reps}</p>
+                                </div>
+
+                                <!-- Como Fazer -->
+                                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden transition-all">
+                                    <button onclick="app.toggleHowTo()" class="w-full flex items-center justify-between p-4 font-bold text-gray-700 bg-gray-50">
+                                        <div class="flex items-center gap-2">
+                                            <i data-lucide="info" class="text-purple-500 w-5 h-5"></i> Como Fazer
+                                        </div>
+                                        <i data-lucide="${app.state.showHowTo ? 'chevron-up' : 'chevron-down'}"></i>
+                                    </button>
+                                    ${app.state.showHowTo ? `
+                                        <div class="p-4 text-sm text-gray-600 leading-relaxed bg-white border-t border-gray-100">
+                                            ${ex.howTo}
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Entrada de Carga -->
+                                <div class="bg-white p-4 rounded-xl border border-gray-200 flex items-center justify-between">
+                                    <span class="font-bold text-gray-700 text-sm">Carga Atual (kg):</span>
+                                    <input type="number" placeholder="Ex: 10" value="${weightVal}" onchange="app.updateWeight(this.value, '${ex.name}')" class="w-20 text-center border-b-2 border-purple-300 focus:outline-none focus:border-purple-600 font-bold text-lg bg-transparent">
+                                </div>
+
+                                <!-- Botão de Ação / Cronómetro -->
+                                <div class="mt-8 pt-4">
+                                    ${isResting ? `
+                                        <div class="bg-purple-100 p-8 rounded-3xl flex flex-col items-center justify-center border-2 border-purple-200 animate-pulse">
+                                            <i data-lucide="clock" class="text-purple-600 mb-2 w-8 h-8"></i>
+                                            <p class="text-purple-800 font-bold text-sm uppercase tracking-wide">Descanso</p>
+                                            <p id="timer-display" class="text-6xl font-black text-purple-600 mt-2">${app.formatTime(app.state.timeLeft)}</p>
+                                        </div>
+                                    ` : `
+                                        <button onclick="app.completeSet()" class="w-full bg-purple-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-purple-200 flex items-center justify-center gap-2 text-lg active:scale-95 transition-transform">
+                                            <i data-lucide="check-circle"></i> CONCLUIR SÉRIE ${app.state.currentSet}
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+
+                evolution: () => `
+                    <div class="p-5 space-y-6">
+                        <h1 class="text-2xl font-bold text-gray-800">Evolução & Dicas</h1>
+                        
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                            <h2 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                <i data-lucide="calendar" class="text-green-500"></i> Frequência Semanal
+                            </h2>
+                            <div class="flex justify-between items-center">
+                                ${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((day, i) => `
+                                    <div class="flex flex-col items-center gap-1">
+                                        <span class="text-xs font-medium text-gray-400">${day}</span>
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center ${i < 2 ? 'bg-green-500 text-white' : 'bg-gray-100 text-gray-300'}">
+                                            ${i < 2 ? '<i data-lucide="check" class="w-4 h-4"></i>' : '<div class="w-2 h-2 rounded-full bg-gray-300"></div>'}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h2 class="font-bold text-gray-800 text-lg">Regras do Shape Slim</h2>
+                            
+                            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3">
+                                <i data-lucide="droplets" class="text-blue-500 shrink-0 mt-1"></i>
+                                <div>
+                                    <h3 class="font-bold text-blue-800 mb-1">Hidratação (2.5L a 3L)</h3>
+                                    <p class="text-sm text-blue-600">O músculo precisa de água para se recuperar e definir.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-orange-50 p-4 rounded-xl border border-orange-100 flex gap-3">
+                                <i data-lucide="beef" class="text-orange-500 shrink-0 mt-1"></i>
+                                <div>
+                                    <h3 class="font-bold text-orange-800 mb-1">Proteína é a Rainha</h3>
+                                    <p class="text-sm text-orange-600">Garante proteína magra em todas as refeições principais.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+
+                profile: () => `
+                    <div class="p-5 space-y-6">
+                        <div class="flex flex-col items-center justify-center pt-4">
+                            <div class="w-24 h-24 bg-gradient-to-tr from-purple-400 to-indigo-500 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-lg mb-4">S</div>
+                            <h1 class="text-2xl font-bold text-gray-800">Sophia</h1>
+                            <p class="text-purple-600 font-medium bg-purple-50 px-4 py-1 rounded-full text-sm mt-2 border border-purple-100">Meta: Shape Slim</p>
+                        </div>
+
+                        <div class="bg-gray-900 text-white p-4 rounded-2xl flex justify-around text-center shadow-lg">
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase">Início</p>
+                                <p class="font-bold">${app.state.startDate}</p>
+                            </div>
+                            <div class="w-px bg-gray-700"></div>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase">Término</p>
+                                <p class="font-bold text-purple-400">${app.state.endDate}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 grid grid-cols-3 gap-4 text-center">
+                            <div class="bg-gray-50 p-3 rounded-xl">
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Idade</p>
+                                <p class="text-lg font-black text-gray-800">19</p>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-xl">
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Peso</p>
+                                <p class="text-lg font-black text-gray-800">57kg</p>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded-xl">
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Altura</p>
+                                <p class="text-lg font-black text-gray-800">1.65m</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // Inicializar a aplicação quando a página carregar
+        window.onload = () => {
+            app.render();
+        };
+    </script>
+</body>
+</html>
